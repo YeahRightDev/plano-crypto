@@ -1302,6 +1302,18 @@
       top: 18px;
       left: 18px;
       pointer-events: auto;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    #btn-fs-clean {
+      background: rgba(12, 15, 23, 0.92) !important;
+      color: var(--accent) !important;
+      border: 1px solid var(--accent) !important;
+      box-shadow: 0 0 14px rgba(243, 186, 47, 0.35) !important;
+      font-weight: 800;
+      white-space: nowrap;
     }
 
     #btn-exit-clean {
@@ -1951,6 +1963,7 @@
       <div id="floating-clean-toggle">
         <div class="clean-btn-exit">
           <button class="btn primary" id="btn-exit-clean">← Salir Modo Operación</button>
+          <button class="btn" id="btn-fs-clean" title="Pantalla completa">🔍 Full Screen</button>
         </div>
         <div class="clean-floor-toggle">
           <div class="floor-toggle">
@@ -2157,16 +2170,43 @@
   </div>
 
   <script>
+  // === FULL SCREEN (botón del header + botón flotante de Modo Operación) ===
   const btnFs = document.getElementById('btn-fullscreen');
-  btnFs.addEventListener('click', () => {
-    if (!document.fullscreenElement) {
-      document.documentElement.requestFullscreen().catch(err => console.error(err.message));
-      btnFs.textContent = '❌ Salir FullScreen';
+  const btnFsClean = document.getElementById('btn-fs-clean');
+
+  function isFullscreenNow() {
+    return !!(document.fullscreenElement || document.webkitFullscreenElement);
+  }
+
+  function syncFullscreenUI() {
+    const on = isFullscreenNow();
+    const label = on ? '❌ Salir FullScreen' : '🔍 Full Screen';
+    if (btnFs) btnFs.textContent = label;
+    if (btnFsClean) btnFsClean.textContent = label;
+  }
+
+  function toggleFullscreen() {
+    const el = document.documentElement;
+    if (!isFullscreenNow()) {
+      const req = el.requestFullscreen || el.webkitRequestFullscreen;
+      if (req) {
+        const r = req.call(el);
+        if (r && r.catch) r.catch(err => console.error(err.message));
+      }
     } else {
-      document.exitFullscreen();
-      btnFs.textContent = '🔍 Full Screen';
+      const ex = document.exitFullscreen || document.webkitExitFullscreen;
+      if (ex) {
+        const r = ex.call(document);
+        if (r && r.catch) r.catch(err => console.error(err.message));
+      }
     }
-  });
+  }
+
+  if (btnFs) btnFs.addEventListener('click', toggleFullscreen);
+  if (btnFsClean) btnFsClean.addEventListener('click', toggleFullscreen);
+  // Mantiene ambos botones sincronizados (también cuando se sale con Esc o gesto del sistema)
+  document.addEventListener('fullscreenchange', syncFullscreenUI);
+  document.addEventListener('webkitfullscreenchange', syncFullscreenUI);
 
   const btnCleanMode = document.getElementById('btn-clean-mode');
 
